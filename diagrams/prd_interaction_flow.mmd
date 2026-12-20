@@ -1,0 +1,24 @@
+sequenceDiagram
+    actor Dev as Developer
+    participant UI as Code0 Chat / Tasks Webview
+    participant Engine as Local Blast-Radius Engine
+    participant Graph as Frigga Org Graph API
+    participant Agent as Coding Agent (CLI / OpenRouter)
+
+    Dev->>UI: Submit change request in Planned / Auto mode
+    UI->>Agent: Draft plan & extract target symbols/files
+    Agent-->>UI: Proposed Plan (target symbols + files)
+    UI->>Engine: Compute Pre-Flight Blast Radius(targets)
+    par Local & Org Query
+        Engine->>Engine: Query Tree-sitter + sql.js (1-2 hop callers, routes, tests)
+    and Cross-Repo Query
+        Engine->>Graph: Fetch cross-repo consumers (uncloned repos)
+        Graph-->>Engine: Cross-repo edges & route consumers
+    end
+    Engine-->>UI: Blast Radius Report (Risk Score, Callers, Tests, Cross-Repo)
+    UI-->>Dev: Render Pre-Flight Impact Card
+    alt High Risk (Cross-Repo or >10 Callers)
+        Dev->>UI: Inspect in Graph / Add Affected Tests / Acknowledge Risk
+    end
+    Dev->>UI: Approve Plan
+    UI->>Agent: Execute Plan with Impacted Files Pinned

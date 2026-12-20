@@ -1,0 +1,12 @@
+flowchart TD
+    A["User Prompt in Planned / Auto Mode"] --> B["Agent Extracts Target Symbols & Files"]
+    B --> C["Deterministic Static Graph Query (No LLM)"]
+    C --> D["Local 1-2 Hop Callers + Routes + Tests"]
+    C --> E["Org Graph Cross-Repo Consumers"]
+    D --> F["Merge & Score Risk (Low / Medium / High)"]
+    E --> F
+    F --> G{"High Risk or Unclear Dynamic Dispatch?"}
+    G -- Yes --> H["Optional LLM Summary: Explain Top 3 Risks (Grounded in Graph IDs)"]
+    G -- No --> I["Render Deterministic Impact Card"]
+    H --> I
+    I --> J["User Reviews & Approves Plan"]

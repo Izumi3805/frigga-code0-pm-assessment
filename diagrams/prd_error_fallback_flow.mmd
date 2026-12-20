@@ -1,0 +1,13 @@
+flowchart TD
+    Start["Trigger Pre-Flight Check"] --> CheckIndex{"Local Index Ready?"}
+    CheckIndex -- No --> FallbackGrep["Fallback: Ripgrep/Text Reference Scan (Label: Partial)"]
+    CheckIndex -- Yes --> QueryLocal["Query Local Tree-sitter + sql.js (<500ms)"]
+    QueryLocal --> Timeout{"Timeout > 1500ms?"}
+    Timeout -- Yes --> CapDepth["Cap at 1-Hop Direct Callers + Show Partial Badge"]
+    Timeout -- No --> QueryOrg["Query Frigga Org Graph API"]
+    QueryOrg --> Offline{"Offline / 401 / Timeout?"}
+    Offline -- Yes --> LocalOnly["Show Local-Only Blast Radius + 'Cross-Repo Unverified' Banner"]
+    Offline -- No --> FullReport["Render Full Local + Cross-Repo Impact Card"]
+    FallbackGrep --> AllowProceed["Allow User to Proceed with Explicit Warning"]
+    CapDepth --> AllowProceed
+    LocalOnly --> AllowProceed

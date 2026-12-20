@@ -1,0 +1,29 @@
+flowchart LR
+    subgraph VSCode["VS Code Extension Host (Local Machine)"]
+        Chat["CodeZero Chat & Tasks UI"]
+        Gate["Pre-Flight Gate Controller"]
+        TS["Tree-sitter WASM + Working-Tree Delta"]
+        DB["Local sql.js Structural Index"]
+        TestMap["Test & Route Matcher"]
+        Chat --> Gate
+        Gate --> TS
+        Gate --> DB
+        Gate --> TestMap
+    end
+
+    subgraph Frigga["Frigga Cloud Backend (code0.backendUrl)"]
+        OrgAPI["Org Graph Query API"]
+        OrgDB[("Cross-Repo Structural Graph")]
+        OrgAPI --> OrgDB
+    end
+
+    subgraph Providers["Local Coding Agents"]
+        CLI["Claude / Codex / Copilot / Cursor CLI"]
+        OR["OpenRouter (Optional Chat)"]
+    end
+
+    Gate -->|"Metadata-only symbol IDs"| OrgAPI
+    OrgAPI -->|"Cross-repo consumer edges"| Gate
+    Gate -->|"Pinned impact context"| Chat
+    Chat --> CLI
+    Chat --> OR
